@@ -24,7 +24,7 @@ def parse_arguments():
     parser.add_argument("sample_file", type = str)
     parser.add_argument("-i", "--tree_pos", type=int, default=1) 
     parser.add_argument("-o", "--output_prefix", type=str, default="PASTRI")
-    
+
     args = parser.parse_args()
     return args.data_file, args.result_file, args.sample_file, args.tree_pos, args.output_prefix
 
@@ -37,7 +37,7 @@ def get_tree(filename, pos):
             except ValueError:
                 raise ValueError("Tree index out of bounds")
     ti = int(T_header.split(":")[1])
-    
+
     ll = float(T_header.split(":")[2])
     if ll == float('-inf'):
         print "Selected tree has a likelihood of 0. No samples found"
@@ -79,7 +79,7 @@ def get_maxll_cluster(a_vec, d_vec, F, num_clusts, num_samples):
         if clust_ll >= maxll:
             maxll = clust_ll
             max_clust = i
-    
+
     return max_clust
 
 def get_assignments(tree, freqs, t_index):
@@ -109,7 +109,10 @@ def get_assignments(tree, freqs, t_index):
 
 
     assgmt_list = []
-    t_spectrum = child_spectrum(c_list_from_edge_list(tree, num_verts), 0)
+    #t_spectrum = child_spectrum(c_list_from_edge_list(tree, num_verts), 0)
+    ### Notes: `tree` here from the original arg is an k-by-k matrix
+    ###        while the 'trees' in `all_trees` mentioned below(construct above) in for loop are edge lists 
+    t_spectrum = child_spectrum(c_list_from_matrix(tree), 0)
 
     for (tree, i) in all_trees:
         child_list = c_list_from_edge_list(tree, num_verts)
@@ -119,10 +122,10 @@ def get_assignments(tree, freqs, t_index):
             assgmt_list.append(child_list)
 
     return assgmt_list
- 
 
 
- 
+
+
 if __name__ == '__main__':
 
     input_file, tree_likelihoods, sample_file, tree_pos, prefix = parse_arguments()
@@ -138,7 +141,7 @@ if __name__ == '__main__':
 
         assgmt = get_maxll_cluster(a_vec, d_vec, F, num_clusts, num_samples)
         assgmts.append(assgmt)
-    
+
     print "Writing cluster assignments to:", prefix+"."+str(tree_pos)+".C"
     with open(prefix+"."+str(tree_pos)+".C", 'w') as out:
         nodes = {}
@@ -148,7 +151,7 @@ if __name__ == '__main__':
             nodes[v].append(i)
         for v in nodes:
             out.write(unicode(str(v)+"\t"+"\t".join(map(str,nodes[v]))+"\n"))
-    
+
     print "Writing frequencies to:", prefix+"."+str(tree_pos)+".F"
     with open(prefix+"."+str(tree_pos)+".F", 'w') as out:
         write_matrix(F, "F", out)
