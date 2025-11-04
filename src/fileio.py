@@ -1,14 +1,31 @@
 import numpy as np
 def read_in_trees(filename):
+    ### UPDATE: py3.x
     all_trees = []
-    with open(filename) as f:
-        num_chars, num_trees = map(int, f.readline().strip().split(" "))
-        trees = f.readlines()
-        for j in range(num_trees):
-            treestart = j*((num_chars)+1)
-            treeend = treestart + num_chars
-            tree = np.matrix([map(int, line.strip().split(" ")) for line in trees[treestart:treeend]])
-            all_trees.append(tree)
+    with open(filename, 'r') as f:
+        # tuple of two int in the first line
+        num_chars, num_trees = map(int, f.readline().split())
+        rows = []
+        for line in f: # each line in the rest of the file
+            s = line.strip()
+            if not s:
+                continue # skip blank lines
+            row = [int(x) for x in s.split()]
+            if len(row) != num_chars:
+                raise ValueError(f'Row length {len(row)} != dimension of square matrix {num_chars}: {row}')
+            rows.append(row)
+
+            # when finish collecting all rows of a square matrix
+            if len(rows) == num_chars:
+                all_trees.append(np.array(rows, dtype = int))
+                rows = [] # reinitialize
+
+    # Sanity check
+    if rows:
+        raise ValueError("File ended with incomplete matrix block")
+
+    if len(all_trees) != num_trees:
+        raise ValueError(f'Expected {num_trees} matrices, got {len(all_trees)}.')
     return all_trees, num_chars
 
 def read_estimate_file(filename):
@@ -16,7 +33,7 @@ def read_estimate_file(filename):
         alpha_header = f.readline()
         num_clusters, num_samples = map(int, f.readline().strip()[1:-1].split(","))
         alpha = np.zeros((num_clusters, num_samples))
-        
+
         for i in range(num_clusters):
             line = f.readline()
             line = map(float, line.strip().split())
@@ -28,20 +45,20 @@ def read_estimate_file(filename):
         num_clusters, num_samples = map(int, f.readline().strip()[1:-1].split(","))
         beta = np.zeros((num_clusters, num_samples))
 
-        
+
         for i in range(num_clusters):
             line = map(float, f.readline().strip().split())
-            print line
+            print( line )
             for j,v in enumerate(line):
                 beta[i,j] = max(0.00001, v - alpha.item((i,j)))
 
-    
-    print "---------------------------"
-    print "ALPHA:"
-    print alpha
-    print "BETA:"
-    print beta
-    print "---------------------------"
+
+    print( "---------------------------")
+    print( "ALPHA:")
+    print( alpha)
+    print( "BETA:")
+    print( beta )
+    print( "---------------------------" )
     return alpha, beta, num_clusters
 
 def write_out_result(tree, U, F, A, D, clust_F, clust_assignments, out_prefix):
@@ -67,7 +84,7 @@ def write_out_estimate(F, depth, out_prefix):
 
 def write_matrix(matrix,name, stream):
     stream.write(u"> " + name + "\n")
-    
+
     if matrix is None:
         stream.write(str((0,0))+u"\n")
     else:
@@ -93,7 +110,7 @@ def read_in_matrix(f, datatype = float, header=False):
         A_header = f.readline()
         num_snvs, num_samples = map(int, f.readline().strip()[1:-1].split(","))
         A = np.zeros((num_snvs, num_samples))
-        
+
         for i in range(num_snvs):
             line = f.readline()
             line = map(datatype, line.strip().split())
@@ -104,8 +121,4 @@ def read_in_matrix(f, datatype = float, header=False):
             return A, A_header
         else:
             return A
-
-
-    
-
 

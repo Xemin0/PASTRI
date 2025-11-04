@@ -12,8 +12,8 @@ def parse_arguments():
         data_file:      <str> Filename containing variant allele frequencies
         proposal_file:  <str> Filename containing the initial proposal distribution
         tree_file:      <str> Perfect phylogeny matrices file
-        tree_poo:       <int> The position of the tree of interest, such that 1 
-                              is the highest likelihood tree in the result file. 
+        tree_poo:       <int> The position of the tree of interest, such that 1
+                              is the highest likelihood tree in the result file.
         output_prefix:  <str> Path and prefix for output data
 
     '''
@@ -22,7 +22,7 @@ def parse_arguments():
     parser.add_argument("data_file", type=str)
     parser.add_argument("result_file", type = str)
     parser.add_argument("sample_file", type = str)
-    parser.add_argument("-i", "--tree_pos", type=int, default=1) 
+    parser.add_argument("-i", "--tree_pos", type=int, default=1)
     parser.add_argument("-o", "--output_prefix", type=str, default="PASTRI")
 
     args = parser.parse_args()
@@ -40,7 +40,7 @@ def get_tree(filename, pos):
 
     ll = float(T_header.split(":")[2])
     if ll == float('-inf'):
-        print "Selected tree has a likelihood of 0. No samples found"
+        print("Selected tree has a likelihood of 0. No samples found")
         exit()
 
     return T, ti
@@ -55,8 +55,11 @@ def get_F(filename, tree_index):
                 ll, trees = header.split(':')[-1].split(',')
                 ll = float(ll)
                 if ll >= best_ll:
-                    trees = map(int, trees.strip().split(' '))
-                    if trees[tree_index] == 1:
+                    #trees = map(int, trees.strip().split(' '))
+                    #if trees[tree_index] == 1:
+                    ### UPDATES Py3.x: map object no longer subscritable###
+                    val = int(trees.strip().split()[tree_index])
+                    if 1 == val:
                         best_ll = ll
                         best_F = F
             except ValueError:
@@ -111,7 +114,7 @@ def get_assignments(tree, freqs, t_index):
     assgmt_list = []
     #t_spectrum = child_spectrum(c_list_from_edge_list(tree, num_verts), 0)
     ### Notes: `tree` here from the original arg is an k-by-k matrix
-    ###        while the 'trees' in `all_trees` mentioned below(construct above) in for loop are edge lists 
+    ###        while the 'trees' in `all_trees` mentioned below in for loop are edge lists 
     t_spectrum = child_spectrum(c_list_from_matrix(tree), 0)
 
     for (tree, i) in all_trees:
@@ -142,7 +145,7 @@ if __name__ == '__main__':
         assgmt = get_maxll_cluster(a_vec, d_vec, F, num_clusts, num_samples)
         assgmts.append(assgmt)
 
-    print "Writing cluster assignments to:", prefix+"."+str(tree_pos)+".C"
+    print( "Writing cluster assignments to:", prefix+"."+str(tree_pos)+".C")
     with open(prefix+"."+str(tree_pos)+".C", 'w') as out:
         nodes = {}
         for i, v in enumerate(assgmts):
@@ -150,20 +153,23 @@ if __name__ == '__main__':
                 nodes[v] = []
             nodes[v].append(i)
         for v in nodes:
-            out.write(unicode(str(v)+"\t"+"\t".join(map(str,nodes[v]))+"\n"))
+            #out.write(unicode(str(v)+"\t"+"\t".join(map(str,nodes[v]))+"\n"))
+            out.write(f"{v}\t" + "\t".join(map(str, nodes[v])) + "\n")
 
-    print "Writing frequencies to:", prefix+"."+str(tree_pos)+".F"
+    print( "Writing frequencies to:", prefix+"."+str(tree_pos)+".F")
     with open(prefix+"."+str(tree_pos)+".F", 'w') as out:
         write_matrix(F, "F", out)
 
-    print "Writing labeled trees to:", prefix+"."+str(tree_pos)+".labeled_trees"
+    print( "Writing labeled trees to:", prefix+"."+str(tree_pos)+".labeled_trees")
     with open(prefix+"."+str(tree_pos)+".labeled_trees", 'w') as out:
         assgmt_list = get_assignments(tree, F, tree_index)
         for i,tree in enumerate(assgmt_list):
-            out.write(unicode("> Tree Labeling " + str(i) + "\n"))
+            #out.write(unicode("> Tree Labeling " + str(i) + "\n"))
+            out.write(f"> Tree Labeling {i} \n")
             for p in tree:
                 for c in tree[p]:
-                    out.write(unicode("\t".join(map(str,[p,c])) + "\n"))
+                    #out.write(unicode("\t".join(map(str,[p,c])) + "\n"))
+                    out.write("\t".join(map(str, [p,c])) + "\n")
             out.write(u"\n")
 
 

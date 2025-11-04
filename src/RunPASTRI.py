@@ -59,21 +59,21 @@ class Proposal:
         return self.tree_size, self.cur_ll, (self.alpha, self.beta)
     def update_proposal(self, sigma, f_sample, largest_tree, ll, base_distribution, base_size, base_ll, epsilon):
         cur_size, cur_ll, cur_distribution = self._get_params()
-        if largest_tree > cur_size: 
-            print "Bigger tree", largest_tree, cur_size
+        if largest_tree > cur_size:
+            print( "Bigger tree", largest_tree, cur_size)
             alpha, beta = get_alpha_beta_matrix(f_sample, sigma)
             self._update(alpha, beta, ll, largest_tree)
-            return alpha, beta, largest_tree, ll 
+            return alpha, beta, largest_tree, ll
         if ll != None and ll > cur_ll :
             alpha, beta = get_alpha_beta_matrix(f_sample, sigma)
-            print "Accepting new, better likelihood"
+            print( "Accepting new, better likelihood" )
 
             self._update(alpha, beta, ll, largest_tree)
             return alpha, beta, largest_tree, ll
         val = random.random()
 
         if val < epsilon:
-            print "Restarting"
+            print( "Restarting")
             alpha, beta = base_distribution
 
             self._update(alpha, beta, base_ll, base_size)
@@ -96,8 +96,8 @@ def run_algorithm(A, D, trees, alpha, beta, sigma, num_clusters, num_samples, nu
     biggest_tree = 0
     tree_likelihoods = [[] for i in range(len(trees))]
     tree_spectra = get_tree_spectra(trees)
-    
-    
+
+
     max_ll_means = None
     max_ll = float('-inf')
     samples = []
@@ -106,8 +106,8 @@ def run_algorithm(A, D, trees, alpha, beta, sigma, num_clusters, num_samples, nu
     f_start, sigma = get_f_matrix(alpha, beta)
     tree_counts, largest_tree = enumerate_trees(tree_spectra, f_start)
     ll = get_binomial_log_likelihood(A,D,f_start,num_snvs,num_clusters,num_samples)
-    
-    
+
+
     base_size = largest_tree
     base_distribution = (alpha,beta)
     cur_size = largest_tree
@@ -122,24 +122,24 @@ def run_algorithm(A, D, trees, alpha, beta, sigma, num_clusters, num_samples, nu
     base_ll = cur_ll
     biggest_tree = cur_size
 
-    print "Starting dist", f_start
-    print "Starting lll:", cur_ll
-    print "Starting size:", cur_size
+    print( "Starting dist", f_start )
+    print( "Starting lll:", cur_ll )
+    print( "Starting size:", cur_size )
     f_sample = f_start
     sll = cur_ll
 
     epsilon = 0.01
     for i in range(num_iters):
-        if i%50 == 0: print i
+        if i%50 == 0: print( i)
         # Generate sample
-        
+
         # Enumerate all trees that fit that sample
         tree_counts, largest_tree = enumerate_trees(tree_spectra, f_sample)
         if sum(tree_counts) > 0:
             ll = get_binomial_log_likelihood(A,D,f_sample,num_snvs,num_clusters,num_samples)
-            print "Found tree", ll, sll
+            print( "Found tree", ll, sll )
             llw = ll
-          
+
             for j,v in enumerate(tree_counts):
                 for k in range(v):
                     tree_likelihoods[j].append(llw)
@@ -159,7 +159,7 @@ def run_algorithm(A, D, trees, alpha, beta, sigma, num_clusters, num_samples, nu
     best_tree = None
     best_tree_ll = float('-inf')
 
-    likelihoods = [] 
+    likelihoods = []
 
     for i in range(len(trees)):
         lls = tree_likelihoods[i]
@@ -210,7 +210,7 @@ def parse_arguments():
     parser.add_argument("proposal_file", type = str)
     parser.add_argument("-n", "--num_iters", type=int, default=1000)
     parser.add_argument("-o", "--output_prefix", type=str, default=None)
-    
+
     args = parser.parse_args()
     return args.data_file, args.proposal_file, args.num_iters, args.output_prefix
 
@@ -219,12 +219,11 @@ def main():
     ###
     #   Initialize
     ###
- 
+
     vaf_file, estimate_file, num_iters, prefix = \
             parse_arguments()
     A, D, alpha, beta, trees, num_snvs, num_samples, num_clusters = \
             read_in_files(vaf_file, estimate_file)
-    
 
     # TODO: Replace
     sigma = np.zeros((num_clusters, num_samples))

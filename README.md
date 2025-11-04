@@ -1,5 +1,7 @@
 # PASTRI
 ------
+UPDATES:
+- Migrated to `Python3.x` (tested under `python3.12`)
 
 Version 0.1
 
@@ -54,12 +56,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ## 2 Dependencies
 ---
 
-We recommend the [Anaconda distribution](https://www.continuum.io/downloads) of Python 2 which contains all required 
+We recommend the [Anaconda distribution](https://www.continuum.io/downloads) of Python 3 which contains all required 
 dependencies. PASTRI was tested with Anaconda 4.4.0.
 
 Dependencies:
 
-1. Python 2.x
+1. Python 3.x
 2. numpy
 3. scipy
 

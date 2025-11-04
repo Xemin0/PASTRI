@@ -32,7 +32,7 @@ def get_binomial_log_likelihood(A,D,F,num_snvs,num_chars,num_samples):
     total_log_likelihood = 0
     for i in range(num_snvs):
         snv_likelihood = get_snv_log_likelihood(A[i,:], D[i,:], F, num_chars, num_samples)
-        total_log_likelihood += snv_likelihood 
+        total_log_likelihood += snv_likelihood
     return total_log_likelihood
 
 def read_vaf_file(filename):
@@ -40,7 +40,7 @@ def read_vaf_file(filename):
         A_header = f.readline()
         num_snvs, num_samples = map(int, f.readline().strip()[1:-1].split(","))
         A = np.zeros((num_snvs, num_samples))
-        
+
         for i in range(num_snvs):
             line = f.readline()
             line = map(int, map(float, line.strip().split()))
@@ -51,14 +51,14 @@ def read_vaf_file(filename):
         D_header = f.readline()
         num_snvs, num_samples = map(int, f.readline().strip()[1:-1].split(","))
         D = np.zeros((num_snvs, num_samples))
-        
+
         for i in range(num_snvs):
             line = map(int, map(float, f.readline().strip().split()))
             for j,v in enumerate(line):
                 D[i,j] = v
 
     return A,D,num_snvs, num_samples
-from scipy.misc import logsumexp
+from scipy.special import logsumexp
 import scipy.stats
 
 def generate_sample(proposal, num_clusters, num_samples):
@@ -77,12 +77,14 @@ def generate_sample(proposal, num_clusters, num_samples):
                 a = alpha.item((row,j))
                 b = max(beta.item((row,j)), 0.00001)
                 v = np.random.beta(a, b)
-                ll += math.log(scipy.stats.beta.pdf(v,a,b))
+                ## To handle small v with large b (overflow error)
+                ll += scipy.stats.beta.logpdf(v, a, b) # numerically stable without clipping
             except:
-                print "ALPHA"
-                print alpha
-                print "BETA"
-                print beta
+                print( "ALPHA" )
+                print( alpha )
+                print( "BETA" )
+                print( beta )
+                print('*'*30)
                 raise
             newF[row,j] = v
     return newF, ll
@@ -94,7 +96,7 @@ def gen_child_list(tree):
     # Row B is the child of Row A iff B and A differ in one position and in that position, A has a 0 and B has a 1
 
     tree = tree.transpose()
-    
+
     child_list = {}
     for i, row1 in enumerate(tree.tolist()):
         clist = []
@@ -105,7 +107,7 @@ def gen_child_list(tree):
                 clist.append(j)
         child_list[i] = clist
     return child_list
-    
+
 
 def check_sum_condition(child_list, F, num_chars, num_samples):
     for i in range(num_chars):
@@ -117,8 +119,4 @@ def check_sum_condition(child_list, F, num_chars, num_samples):
                 return False
 
     return True
-
-                
-
-
 

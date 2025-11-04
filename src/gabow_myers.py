@@ -1,5 +1,5 @@
 import sys
-import copy 
+import copy
 import numpy as np
 from io import *
 
@@ -37,7 +37,7 @@ def enumerate_trees_linear(tree_spectrums, freqs):
         spectrum = child_spectrum(child_list, i)
         counts[tree_spectrums[spectrum]] += 1
     return counts, largest_tree
- 
+
 
 def enumerate_trees(tree_spectrums, freqs):
     graph = {}
@@ -68,12 +68,13 @@ def enumerate_trees(tree_spectrums, freqs):
 
     # For any tree, find the topology that it corresponds to
     for (tree, i) in all_trees:
+        #print('tree in enumerate= \n', tree)
         child_list = c_list_from_edge_list(tree, num_verts)
         spectrum = child_spectrum(child_list, i)
         counts[tree_spectrums[spectrum]] += 1
 
     return counts, largest_tree
- 
+
 def child_spectrum(child_list, root):
     val = spectrum_recurse(child_list, root)
     spectrum = sorted(spectrum_recurse(child_list, root), key=len)
@@ -81,7 +82,7 @@ def child_spectrum(child_list, root):
 
 def spectrum_recurse(child_list, i):
     if len(child_list[i]) == 0: return ()
-    else: 
+    else:
         spectrum = tuple(sorted([spectrum_recurse(child_list,j) for j in child_list[i]]))
         return spectrum
 
@@ -91,7 +92,7 @@ def c_list_from_matrix(tree):
     # Row B is the child of Row A iff B and A differ in one position and in that position, A has a 0 and B has a 1
 
     tree = tree.transpose()
-    
+
     child_list = {}
     for i, row1 in enumerate(tree.tolist()):
         clist = []
@@ -104,9 +105,22 @@ def c_list_from_matrix(tree):
             if num_diff == 1 and dir_diff < 0:
                 clist.append(j)
         child_list[i] = clist
-    #print child_list
+    #print( child_list)
     return child_list
-    
+
+######
+def adjmat2edges(tree, drop_self_loops = True):
+    edges = []
+    for s, row in enumerate(tree):
+        for t, val in enumerate(row):
+            if val and (not drop_self_loops or s != t):
+                edges.append((s,t))
+    return edges
+
+
+######
+
+
 def c_list_from_edge_list(tree, verts):
     child_list = {}
     for i in range(verts):
@@ -114,7 +128,7 @@ def c_list_from_edge_list(tree, verts):
     for edge in tree:
         s,t = edge
         child_list[s].append(t)
-    return child_list 
+    return child_list
 
 def convert_to_pp(tree, root, verts):
     # first convert to childlist
@@ -149,7 +163,7 @@ def grow_linear(tree, tree_nodes, k, F, graph, freqs, trees, root, largest_tree)
         FF = []
         while len(F) > 0:
             assert(test_frontier(tree_nodes, graph, F))
-            
+
             # Add a new node to the tree
             edge = F.pop()
             start, end = edge
@@ -157,12 +171,12 @@ def grow_linear(tree, tree_nodes, k, F, graph, freqs, trees, root, largest_tree)
             tree_nodes[end] = 1
 
             removed_edges = []
-            
+
             F = construct_frontier_linear(tree_nodes, tree, graph, freqs)
             trees, largest_tree = grow_linear(tree, tree_nodes, k, F, copy.deepcopy(graph), freqs, trees, root, largest_tree)
 
             graph[start].remove(end)
-    
+
             # Remove the node you just added from the tree
             tree_nodes[end] = 0
             popped_edge = tree.pop()
@@ -178,13 +192,13 @@ def grow(tree, tree_nodes, k, F, graph, freqs, trees, root, largest_tree):
 
     if sum(tree_nodes) == k:
         trees.append(tree[:])
-        
+
     else:
         FF = []
         while len(F) > 0:
             assert(test_frontier(tree_nodes, graph, F))
             assert(test_tree(tree,tree_nodes, root))
-            
+
             # Add a new node to the tree
             edge = F.pop()
             start, end = edge
@@ -192,12 +206,12 @@ def grow(tree, tree_nodes, k, F, graph, freqs, trees, root, largest_tree):
             tree_nodes[end] = 1
 
             removed_edges = []
-            
+
             F = construct_frontier(tree_nodes, tree, graph, freqs)
             trees, largest_tree = grow(tree, tree_nodes, k, F, copy.deepcopy(graph), freqs, trees, root, largest_tree)
 
             graph[start].remove(end)
-    
+
             # Remove the node you just added from the tree
 
             tree_nodes[end] = 0
@@ -205,7 +219,7 @@ def grow(tree, tree_nodes, k, F, graph, freqs, trees, root, largest_tree):
             assert(popped_edge == edge)
             F = construct_frontier(tree_nodes, tree, graph, freqs)
     return trees, largest_tree
- 
+
 def construct_frontier_linear(tree_nodes, tree, graph, freqs):
     # Need to check sum condition across samples
     num_nodes, num_samples = freqs.shape
@@ -214,7 +228,7 @@ def construct_frontier_linear(tree_nodes, tree, graph, freqs):
         Ts = graph[s]
         slack = [0]*num_samples
         for j in range(num_samples):
-            
+
             par_freq = freqs.item((s,j))
             child_set = [t for (s2,t) in tree if s == s2]
             if len(child_set) > 0: 
@@ -238,7 +252,7 @@ def construct_frontier_linear(tree_nodes, tree, graph, freqs):
     return F
 
 
-    
+
 def construct_frontier(tree_nodes, tree, graph, freqs):
     # Need to check sum condition across samples
     num_nodes, num_samples = freqs.shape
@@ -247,7 +261,7 @@ def construct_frontier(tree_nodes, tree, graph, freqs):
         Ts = graph[s]
         slack = [0]*num_samples
         for j in range(num_samples):
-            
+
             par_freq = freqs.item((s,j))
             child_set = [t for (s2,t) in tree if s == s2]
             child_freq = sum([ freqs.item((t,j)) for t in child_set])
